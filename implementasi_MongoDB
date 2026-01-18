@@ -1,63 +1,102 @@
+// membuat database
+use sistem_booking_ruang_podcast
 
 // Collection user
-db.users.insertMany([
-  { user_id: 1, nama: "Dimas", email: "dimas@mail.com" },
-  { user_id: 2, nama: "Rina", email: "rina@mail.com" }
-])
+db.createCollection("users")
 
 // Collection booking
+db.createCollection("bookings")
+
+// CRUD MongoDB
+
+// Create
+db.users.insertMany([
+  {
+    user_id: 1,
+    nama: "Dimas",
+    email: "dimas@mail.com",
+    no_hp: "08123456789",
+    tipe_user: "customer"
+  },
+  {
+    user_id: 2,
+    nama: "Rina",
+    email: "rina@mail.com",
+    no_hp: "082233445566",
+    tipe_user: "customer"
+  },
+  {
+    user_id: 3,
+    nama: "Admin Studio",
+    email: "admin@studio.com",
+    no_hp: "08999888777",
+    tipe_user: "admin"
+  }
+])
+
 db.bookings.insertMany([
   {
     booking_id: 1,
     user_id: 1,
     studio: "Studio Alpha",
-    tanggal: "2025-12-09",
+    tanggal_pakai: "2025-12-09",
     jam_mulai: "10:00",
     jam_selesai: "12:00",
     total_bayar: 300000,
-    status: "confirmed"
+    status_booking: "confirmed"
   },
   {
     booking_id: 2,
     user_id: 2,
-    studio: "Studio Bravo",
-    tanggal: "2025-12-09",
+    studio: "Studio Alpha",
+    tanggal_pakai: "2025-12-09",
     jam_mulai: "13:00",
     jam_selesai: "15:00",
+    total_bayar: 300000,
+    status_booking: "pending"
+  },
+  {
+    booking_id: 3,
+    user_id: 1,
+    studio: "Studio Bravo",
+    tanggal_pakai: "2025-12-10",
+    jam_mulai: "09:00",
+    jam_selesai: "11:00",
     total_bayar: 250000,
-    status: "pending"
+    status_booking: "confirmed"
   }
 ])
 
-// CRUD MongoDB
-
-// Create
-db.bookings.insertOne({
-  booking_id: 3,
-  user_id: 1,
-  studio: "Studio Alpha",
-  total_bayar: 200000,
-  status: "pending"
-})
-
 // Read
-db.bookings.find({ status: "confirmed" })
+db.bookings.find().pretty()
+db.bookings.find({ studio: "Studio Bravo" }).pretty()
+
 
 // Update
-db.bookings.updateOne(
-  { booking_id: 3 },
-  { $set: { status: "confirmed" } }
+db.bookings.updateMany(
+  { status_booking: "pending" },
+  { $set: { status_booking: "confirmed" } }
 )
 
+
 // Delete
-db.bookings.deleteOne({ booking_id: 3 })
+db.bookings.deleteOne({ booking_id : 1 })
 
 // Agregasi MongoDB
 db.bookings.aggregate([
   {
     $group: {
       _id: "$studio",
-      totalPendapatan: { $sum: "$total_bayar" }
+      total_pendapatan: { $sum: "$total_bayar" }
+    }
+  }
+])
+
+db.bookings.aggregate([
+  {
+    $group: {
+      _id: "$studio",
+      jumlah_booking: { $sum: 1 }
     }
   }
 ])
